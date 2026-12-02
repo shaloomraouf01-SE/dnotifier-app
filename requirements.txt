@@ -1,0 +1,4 @@
+dnotifier>=1.0.17
+python-dotenv
+pytest
+pytest-asyncio>=0.24

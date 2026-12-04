@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator Agent Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #F8FBF8; color: #000000; }
+        .bg-primary { background-color: #00BFA5; }
+        .border-accent { border-color: #EBF4F1; }
+        .bg-accent { background-color: #EBF4F1; }
+        .rounded { border-radius: 0.5rem; }
+    </style>
+</head>
+<body class="font-sans">
+    <!-- Header -->
+    <header class="bg-primary text-white p-4 shadow">
+        Ask the calculator agent - CALCULATOR AGENT
+    </header>
+
+    <!-- Introduction -->
+    <section class="p-4">
+        <p>This is the web frontend for your agent.py. Type a question — like “What is 21 + 21?” — the agent will call the math.add tool first, then show the answer on screen. Exactly the same flow as your Colab agent.</p>
+    </section>
+
+    <!-- Agent Chat Section -->
+    <section class="p-4 border-b border-accent">
+        <p>Hi! I’m your calculator agent. Give me any two numbers — I’ll add them with math.add and show you the result. Try the examples below, or type your own question.</p>
+        <ul class="list-disc pl-5">
+            <li>What is 21 + 21?</li>
+            <li>150 + 250</li>
+            <li>Add 999 and 1</li>
+            <li>12.5 + 7.5</li>
+        </ul>
+        <div class="mt-3">
+            <input type="text" placeholder="e.g. What is 21 + 21?" class="border rounded w-full mb-2 p-2">
+            <button class="bg-primary text-white p-2 rounded w-full">Ask the agent</button>
+        </div>
+    </section>
+
+    <!-- Tool Test Section -->
+    <section class="p-4 border-b border-accent">
+        <p>math.add — direct tool test. Type the tool from agent.py.</p>
+        <div class="grid md:grid-cols-2 gap-2">
+            <input type="number" placeholder="FIRST NUMBER (A)" class="border rounded w-full p-2">
+            <input type="number" placeholder="SECOND NUMBER (B)" class="border rounded w-full p-2">
+        </div>
+        <button class="bg-primary text-white p-2 rounded w-full mt-2">Run math.add</button>
+        <div class="mt-3">
+            <span class="font-bold">Result: </span>
+            <span>--</span>
+        </div>
+    </section>
+
+    <!-- Agent Settings -->
+    <aside class="p-4 bg-accent rounded mb-4">
+        <p><strong>Settings information.</strong></p>
+        <ul class="list-disc pl-5">
+            <li>Status Toggle: Name</li>
+            <li>Project</li>
+            <li>Provider</li>
+            <li>Model</li>
+            <li>Tool</li>
+            <li>Permission</li>
+            <li>Transport</li>
+            <li>Instructions</li>
+        </ul>
+    </aside>
+
+    <!-- Code Section -->
+    <section class="p-4">
+        <p><strong>Code Editor:</strong> agent_gemini.py</p>
+        <div class="mt-2">
+            <button class="bg-primary text-white p-2 rounded mr-2">Copy</button>
+            <button class="bg-primary text-white p-2 rounded">Download</button>
+        </div>
+    </section>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reference Driven UI Agent — Project Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, Arial, Helvetica, sans-serif; color: #1e293b; background: #e2e8f0; }
+  .page { width: 210mm; min-height: 296mm; margin: 0 auto; background: #fff; padding: 13mm 15mm 11mm; }
+  @page { size: A4; margin: 0; }
+  @media print { body { background: #fff; } .page { margin: 0; } }
+
+  header { border-bottom: 3px solid #4f46e5; padding-bottom: 8px; margin-bottom: 10px; }
+  header .kicker { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: #4f46e5; font-weight: 700; }
+  header h1 { font-size: 26px; line-height: 1.15; color: #0f172a; margin: 3px 0 2px; }
+  header p.sub { font-size: 11.5px; color: #475569; }
+  header .meta { margin-top: 6px; font-size: 9.5px; color: #64748b; }
+  header .meta b { color: #334155; }
+
+  h2 { font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; color: #4f46e5; margin: 12px 0 5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+  p { font-size: 10.5px; line-height: 1.5; color: #334155; }
+  p + p { margin-top: 4px; }
+
+  .pipe { display: flex; align-items: stretch; gap: 0; margin: 6px 0 2px; }
+  .step { flex: 1; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 7px 6px; text-align: center; }
+  .step b { display: block; font-size: 10px; color: #312e81; }
+  .step span { font-size: 8.5px; color: #475569; line-height: 1.3; display: block; margin-top: 2px; }
+  .arrow { align-self: center; padding: 0 3px; color: #4f46e5; font-weight: 700; font-size: 12px; }
+
+  .cols { display: flex; gap: 10px; }
+  .col { flex: 1; }
+  .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 10px; background: #f8fafc; }
+  .card.ok { border-color: #bbf7d0; background: #f0fdf4; }
+  .card h3 { font-size: 11.5px; color: #0f172a; margin-bottom: 4px; }
+  .card h3 .tick { color: #16a34a; }
+  .card ul { list-style: none; }
+  .card li { font-size: 10px; line-height: 1.5; color: #334155; padding-left: 12px; position: relative; }
+  .card li::before { content: "•"; position: absolute; left: 0; color: #4f46e5; }
+  .card li b { color: #0f172a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th { text-align: left; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #64748b; padding: 4px 6px; border-bottom: 2px solid #e2e8f0; }
+  td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: top; line-height: 1.45; }
+  td:first-child { font-weight: 700; color: #0f172a; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .chip { font-size: 9.5px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 20px; padding: 3px 9px; font-weight: 600; }
+
+  .two { display: flex; gap: 10px; }
+  .two > div { flex: 1; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 7px 9px; font-size: 10px; line-height: 1.5; color: #713f12; }
+  .note b { color: #92400e; }
+
+  footer { margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 7px; font-size: 9px; color: #94a3b8; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="kicker">Project Report · DNotifier</div>
+    <h1>Reference Driven UI Agent</h1>
+    <p class="sub">Turn any UI screenshot into working HTML with a DNotifier multi-agent workflow — analyse, plan, build, review, fix.</p>
+    <div class="meta"><b>Built by:</b> Shaloom Raouf &nbsp;·&nbsp; <b>Project:</b> dnotifier-app &nbsp;·&nbsp; <b>Date:</b> 4 December 2026 &nbsp;·&nbsp; <b>Status:</b> Working end-to-end (Colab + local)</div>
+  </header>
+
+  <h2>How it works</h2>
+  <div class="pipe">
+    <div class="step"><b>1 · Analyzer</b><span>Vision model reads the screenshot into a JSON spec</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2 · Planner</b><span>Spec becomes a build plan with design tokens</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3 · Builder</b><span>GPT-4o writes single-file HTML + Tailwind</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4 · Reviewer</b><span>Scores the result vs the spec, lists fixes</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>5 · Fix pass</b><span>Builder applies the fixes, saves output.html</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip">Python</span><span class="chip">DNotifier SDK 1.0.17</span><span class="chip">GPT-4o (builder)</span><span class="chip">OpenAI vision</span><span class="chip">FastAPI backend</span><span class="chip">Reference UI Studio</span><span class="chip">localhost:8000</span><span class="chip">6 tests passing</span>
+  </div>
+
+  <h2>Results — 4 December 2026</h2>
+  <div class="cols">
+    <div class="card ok">
+      <h3><span class="tick">✓</span> Live test 1 — Colab</h3>
+      <ul>
+        <li><b>Input:</b> calculator frontend screenshot (reference.png)</li>
+        <li><b>Result:</b> output.html — 3.1 KB, 80 lines, in ~2 minutes</li>
+        <li><b>Reviewer score: 7/10</b>, 6 fixes applied in the fix pass</li>
+        <li><b>Page:</b> “Calculator Agent Interface” — header “Ask the calculator agent”</li>
+        <li>Gemini failed first (“provider not available for this subscription”); OpenAI GPT-4o succeeded on retry</li>
+      </ul>
+    </div>
+    <div class="card ok">
+      <h3><span class="tick">✓</span> Live test 2 — Local Studio</h3>
+      <ul>
+        <li><b>Input:</b> own finance-dashboard screenshot (.jfif, 59 KB)</li>
+        <li><b>Result:</b> “Financial Dashboard” HTML rendered in the Studio preview</li>
+        <li><b>Detected:</b> 3-column layout — Budget Summary, Account Overview ($25,400 Total Balance), History</li>
+        <li>Run entirely on the local machine: VS Code → server.py → localhost:8000 → Generate</li>
+        <li>First local generation through the Studio — end-to-end working</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Problems solved along the way</h2>
+  <table>
+    <tr><th>Problem</th><th>What happened</th><th>Fix</th></tr>
+    <tr><td>Keys missing</td><td>Generate failed — the new DNotifier secret lives only in the Colab runtime; the dashboard never shows it again.</td><td>Exported .env from Colab once (4 lines, secret never printed), placed it in the project folder, restarted the server.</td></tr>
+    <tr><td>DNS failure</td><td>httpx ConnectError: getaddrinfo failed for api.dnotifier.com on the local PC.</td><td>Transient — ping confirmed the host resolves (52.34.146.8, 0% loss); retry worked.</td></tr>
+    <tr><td>Builder saved, didn’t return code</td><td>Builder called ui.save_code as dashboard.html and replied with only a confirmation, so no HTML reached output.html.</td><td>resolve_html() in ui_agent.py: prefer the tool-saved file, require the full code in the reply, always write the output file; record_step awaited. 3 new tests added.</td></tr>
+    <tr><td>Gemini not Live</td><td>Vision failed on the new project — Gemini Live status stayed with the deleted project.</td><td>Vision runs on OpenAI GPT-4o via UI_VISION_PROVIDER / UI_VISION_MODEL until Gemini is re-enabled.</td></tr>
+  </table>
+
+  <h2>What was delivered</h2>
+  <p><b>ui_agent.py</b> — the DNotifier workflow (analyzer → planner → builder → reviewer → fix pass, ui.save_code tool) &nbsp;·&nbsp; <b>server.py</b> — FastAPI bridge, Studio at localhost:8000, keys stay in .env &nbsp;·&nbsp; <b>reference-ui-studio.html</b> — upload, prompt/stack/model pickers, pipeline view, live preview, copy/download &nbsp;·&nbsp; <b>test_ui_agent.py</b> — 6 offline tests &nbsp;·&nbsp; <b>README.md, requirements.txt, .env.example, .gitignore</b></p>
+
+  <h2>Honest limits &amp; next steps</h2>
+  <div class="two">
+    <div class="note"><b>Limits:</b> first output is typically 70–80% close, not pixel-perfect — the reviewer + fix pass closes the gap. Use references for layout and style inspiration; don’t copy someone else’s copyrighted design exactly.</div>
+    <div class="note" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a5f;"><b>Next:</b> try more of your own screenshots · refine with prompts (“make it responsive”, “keep the same colours”) · re-enable Gemini on the new project · share the journey on LinkedIn.</div>
+  </div>
+
+  <footer>
+    <span>Reference Driven UI Agent — built with DNotifier (Starter) · App ID app_bb77cc51a122f00c23290b18</span>
+    <span>Shaloom Raouf · 4 Dec 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>

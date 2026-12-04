@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reference UI Agent Studio — DNotifier</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { font-family:'Inter',system-ui,-apple-system,sans-serif; }
+  body { background:#F8FAFC; color:#0F172A; -webkit-font-smoothing:antialiased; }
+  .card { background:#fff; border:1px solid #E2E8F0; border-radius:16px; box-shadow:0 1px 2px rgba(15,23,42,.05); }
+  .label { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#64748B; }
+  .field { width:100%; border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px; font-size:14px; background:#fff; outline:none; transition:border-color .15s, box-shadow .15s; color:#0F172A; }
+  .field:focus { border-color:#4F46E5; box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+  .field::placeholder { color:#94A3B8; }
+  select.field { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:36px; }
+  .btn-primary { background:#4F46E5; color:#fff; border-radius:10px; font-weight:600; font-size:14px; transition:background .15s; box-shadow:0 1px 2px rgba(79,70,229,.3); }
+  .btn-primary:hover { background:#4338CA; }
+  .btn-secondary { background:#fff; color:#0F172A; border:1px solid #E2E8F0; border-radius:10px; font-weight:600; font-size:14px; transition:background .15s, border-color .15s; }
+  .btn-secondary:hover { background:#F8FAFC; border-color:#CBD5E1; }
+  .btn-dark { background:#0F172A; color:#fff; border-radius:10px; font-weight:600; font-size:14px; transition:background .15s; }
+  .btn-dark:hover { background:#1E293B; }
+  .dropzone { border:1.5px dashed #CBD5E1; border-radius:12px; background:#F8FAFC; transition:all .15s ease; }
+  .dropzone:hover { border-color:#4F46E5; background:#EEF2FF; }
+  .dropzone.drag { border-color:#4F46E5; background:#EEF2FF; }
+  .step-dot { width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; flex-shrink:0; background:#F1F5F9; color:#64748B; border:1px solid #E2E8F0; transition:all .2s; }
+  .step-done { background:#4F46E5; color:#fff; border-color:#4F46E5; }
+  .step-row { position:relative; }
+  .step-row + .step-row::before { content:""; position:absolute; left:13px; top:-12px; width:1.5px; height:12px; background:#E2E8F0; }
+  pre.code { white-space:pre-wrap; word-break:break-word; }
+  iframe.preview { width:100%; height:540px; border:0; background:#fff; display:block; }
+  .tab-active { background:#0F172A; color:#fff; }
+  .tab-idle { background:#fff; color:#475569; }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:9999px; border:1px solid #E2E8F0; background:#fff; color:#475569; }
+  .dot-live { width:7px; height:7px; border-radius:9999px; background:#10B981; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- HEADER -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">R</span>
+      <div class="min-w-0">
+        <p class="font-semibold text-[15px] leading-tight truncate">Reference UI Agent <span class="text-slate-400 font-normal">/ Studio</span></p>
+        <p class="text-xs text-slate-500 leading-tight truncate">DNotifier &middot; dnotifier-app</p>
+      </div>
+    </div>
+    <div class="hidden sm:flex items-center gap-2">
+      <span class="badge"><span class="dot-live"></span>Starter &middot; Live</span>
+      <span class="badge">Gemini 2.0 Flash</span>
+      <span class="badge">GPT-4o</span>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE TITLE -->
+<div class="max-w-7xl mx-auto px-6 pt-8 pb-2">
+  <h1 class="text-2xl font-semibold tracking-tight">Screenshot to UI code</h1>
+  <p class="text-slate-500 text-[15px] mt-1">Upload a reference screenshot. The DNotifier workflow analyses it, plans the layout, generates the HTML, and reviews it against the reference.</p>
+</div>
+
+<main class="max-w-7xl mx-auto px-6 py-6 grid lg:grid-cols-5 gap-6 items-start">
+
+  <!-- LEFT -->
+  <section class="lg:col-span-2 space-y-6">
+    <div class="card p-5">
+      <p class="label">Step 1 &middot; Reference</p>
+      <h2 class="font-semibold text-[15px] mt-1.5">Reference screenshot</h2>
+      <p class="text-sm text-slate-500 mt-1">A clear, full screenshot works best — PNG, JPG or WebP.</p>
+      <div id="dropzone" class="dropzone mt-4 px-6 py-8 text-center cursor-pointer">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" class="mx-auto"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+        <p class="font-medium text-sm mt-3">Drop your screenshot here</p>
+        <p class="text-[13px] text-slate-400 mt-0.5">or click to browse files</p>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
+      </div>
+      <div id="refPreviewWrap" class="hidden mt-4">
+        <img id="refPreview" class="w-full rounded-xl border border-slate-200" alt="Reference screenshot preview">
+        <p id="refInfo" class="text-xs text-slate-400 mt-2"></p>
+      </div>
+    </div>
+
+    <div class="card p-5 space-y-4">
+      <p class="label">Step 2 &middot; Instructions</p>
+      <div>
+        <label class="text-sm font-medium" for="prompt">Extra prompt <span class="text-slate-400 font-normal">(optional)</span></label>
+        <textarea id="prompt" rows="2" class="field mt-1.5" placeholder="e.g. Make it responsive, keep the same colours"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-sm font-medium" for="stack">Output stack</label>
+          <select id="stack" class="field mt-1.5">
+            <option>HTML + Tailwind CDN, single file</option>
+            <option>HTML + CSS, single file</option>
+            <option>React + Tailwind component</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-medium" for="builder">Builder model</label>
+          <select id="builder" class="field mt-1.5">
+            <option value="open_ai|gpt-4o">OpenAI &middot; GPT-4o</option>
+            <option value="google_gemini|gemini-2.0-flash">Gemini &middot; 2.0 Flash</option>
+          </select>
+        </div>
+      </div>
+      <button id="genBtn" class="btn-secondary w-full py-2.5">Generate run command (manual / Colab)</button>
+      <div id="runBox" class="hidden bg-slate-900 rounded-xl p-4">
+        <p class="text-xs text-slate-400 leading-relaxed">Without the backend: run this in VS Code / Colab, then paste the output.html code in Step 3. With the backend running, use “Generate UI with DNotifier” below instead.</p>
+        <pre id="runCmd" class="code text-[13px] text-emerald-300 mt-2 overflow-x-auto"></pre>
+        <button id="copyCmd" class="mt-3 bg-white/10 hover:bg-white/15 text-white text-[13px] font-medium rounded-lg px-3 py-1.5 border border-white/15">Copy command</button>
+      </div>
+    </div>
+
+    <div class="card p-5 space-y-4">
+      <p class="label">Connect &middot; DNotifier</p>
+      <h2 class="font-semibold text-[15px] mt-1.5">Generate with DNotifier</h2>
+      <p class="text-sm text-slate-500">Needs the backend bridge (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[12px]">server.py</code>) running — the DNotifier secret stays on the backend, never in this page. Start it with <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[12px]">python server.py</code>, then press generate.</p>
+      <div>
+        <label class="text-sm font-medium" for="backendUrl">Backend URL</label>
+        <input id="backendUrl" class="field mt-1.5" value="http://localhost:8000">
+      </div>
+      <button id="backendBtn" class="btn-primary w-full py-2.5">Generate UI with DNotifier</button>
+      <button id="backendCheck" class="text-[13px] font-medium text-indigo-600 hover:text-indigo-800">Check connection</button>
+      <p id="backendStatus" class="hidden text-[13px] leading-relaxed rounded-xl px-3.5 py-3 bg-slate-50 border border-slate-200 text-slate-600"></p>
+    </div>
+
+    <div class="card p-5">
+      <p class="label">Workflow</p>
+      <h2 class="font-semibold text-[15px] mt-1.5">Agent pipeline</h2>
+      <ol id="steps" class="mt-5 space-y-5 text-sm">
+        <li class="step-row flex gap-3 items-start"><span class="step-dot" data-step="1">1</span><div><p class="font-medium">ui-analyzer <span class="text-slate-400 font-normal">&middot; Gemini 2.0 Flash (vision)</span></p><p class="text-slate-500 text-[13px] mt-0.5">Reads the screenshot and produces a JSON spec — layout, colours, typography, text.</p></div></li>
+        <li class="step-row flex gap-3 items-start"><span class="step-dot" data-step="2">2</span><div><p class="font-medium">ui-planner <span class="text-slate-400 font-normal">&middot; Gemini 2.0 Flash</span></p><p class="text-slate-500 text-[13px] mt-0.5">Turns the spec into a build plan — structure, design tokens, components.</p></div></li>
+        <li class="step-row flex gap-3 items-start"><span class="step-dot" data-step="3">3</span><div><p class="font-medium">ui-builder <span class="text-slate-400 font-normal">&middot; GPT-4o</span></p><p class="text-slate-500 text-[13px] mt-0.5">Writes single-file HTML and saves it with the <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[12px]">ui.save_code</code> tool.</p></div></li>
+        <li class="step-row flex gap-3 items-start"><span class="step-dot" data-step="4">4</span><div><p class="font-medium">ui-reviewer <span class="text-slate-400 font-normal">&middot; Gemini 2.0 Flash</span></p><p class="text-slate-500 text-[13px] mt-0.5">Compares spec vs. code, scores it, and lists fixes for a second builder pass.</p></div></li>
+      </ol>
+      <p class="text-[13px] text-slate-500 mt-5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3">First output is typically <span class="font-medium text-slate-700">70–80% close</span>, not pixel-perfect. The review and fix pass close most of the remaining gap.</p>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <section class="lg:col-span-3 space-y-6">
+    <div class="card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="label">Step 3 &middot; Output</p>
+          <h2 class="font-semibold text-[15px] mt-1">Generated UI</h2>
+        </div>
+        <div class="flex gap-2">
+          <button id="tabPreview" class="tab-active text-[13px] font-medium rounded-lg px-3 py-1.5 border border-slate-900">Preview</button>
+          <button id="tabCode" class="tab-idle text-[13px] font-medium rounded-lg px-3 py-1.5 border border-slate-200">Code</button>
+          <button id="loadSample" class="btn-secondary px-3 py-1.5 text-[13px]">Load sample UI</button>
+        </div>
+      </div>
+      <p class="text-sm text-slate-500 mt-3">After running <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[12px]">ui_agent.py</code>, paste the <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[12px]">output.html</code> code below to preview it here.</p>
+      <textarea id="codeInput" rows="7" class="field mt-4 font-mono !text-[13px]" placeholder="Paste generated output.html code here..."></textarea>
+      <div class="flex flex-wrap gap-2.5 mt-4">
+        <button id="showPreview" class="btn-primary px-4 py-2">Show preview</button>
+        <button id="copyCode" class="btn-secondary px-4 py-2">Copy code</button>
+        <button id="downloadCode" class="btn-dark px-4 py-2">Download output.html</button>
+      </div>
+
+      <div id="previewWrap" class="hidden mt-5 rounded-xl border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 flex items-center gap-2 px-4 py-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+          <span class="ml-2 bg-white border border-slate-200 text-xs text-slate-500 rounded-md px-3 py-1">output.html — live preview</span>
+        </div>
+        <iframe id="previewFrame" class="preview" title="Generated UI preview" sandbox="allow-scripts"></iframe>
+      </div>
+      <pre id="codeView" class="code hidden mt-5 bg-slate-900 text-slate-200 rounded-xl p-4 text-[13px] max-h-[540px] overflow-auto"></pre>
+      <p id="emptyNote" class="text-sm text-slate-400 mt-4 text-center py-8 border border-dashed border-slate-200 rounded-xl">No code yet — load the sample or paste your generated code.</p>
+    </div>
+
+    <div class="card p-5">
+      <p class="label">Configuration</p>
+      <h2 class="font-semibold text-[15px] mt-1.5">Agent config</h2>
+      <div class="grid sm:grid-cols-2 gap-3 mt-4 text-sm">
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"><p class="font-medium">ui-analyzer</p><p class="text-slate-500 text-[13px] mt-0.5">google_gemini &middot; gemini-2.0-flash &middot; vision</p></div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"><p class="font-medium">ui-planner</p><p class="text-slate-500 text-[13px] mt-0.5">google_gemini &middot; gemini-2.0-flash</p></div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"><p class="font-medium">ui-builder</p><p class="text-slate-500 text-[13px] mt-0.5">open_ai &middot; gpt-4o (switchable to Gemini)</p></div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"><p class="font-medium">ui-reviewer</p><p class="text-slate-500 text-[13px] mt-0.5">google_gemini &middot; gemini-2.0-flash &middot; + fix pass</p></div>
+      </div>
+      <p class="text-slate-500 text-[13px] mt-4">Code: <span class="font-medium text-slate-700">ui_agent.py</span> &nbsp;·&nbsp; Project: <span class="font-medium text-slate-700">dnotifier-app</span> &nbsp;·&nbsp; Tool: <span class="font-medium text-slate-700">ui.save_code</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="max-w-7xl mx-auto px-6 pb-8">
+  <p class="text-xs text-slate-400">Reference UI Agent Studio &middot; Built with DNotifier &middot; Screenshot in, UI code out</p>
+</footer>
+
+<script type="text/plain" id="sample-code"><!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Sample — Nova Coffee</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#faf6f0;color:#1f2937}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 40px;background:#fff}
+.logo{font-weight:800;font-size:22px}.logo span{color:#b45309}
+nav a{margin-left:24px;text-decoration:none;color:#475569;font-size:14px}
+.hero{max-width:900px;margin:60px auto;text-align:center;padding:0 20px}
+.hero h1{font-size:48px;margin:0}.hero p{color:#64748b;font-size:18px}
+.btn{display:inline-block;margin-top:24px;background:#b45309;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:900px;margin:40px auto;padding:0 20px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.card h3{margin:0 0 8px}.card p{color:#64748b;font-size:14px;margin:0}</style></head>
+<body><header><div class="logo">Nova<span>Coffee</span></div>
+<nav><a href="#">Menu</a><a href="#">About</a><a href="#">Visit us</a></nav></header>
+<div class="hero"><h1>Slow mornings, better coffee.</h1>
+<p>Small-batch beans, brewed with care — every single cup.</p>
+<a class="btn" href="#">Order ahead</a></div>
+<div class="cards"><div class="card"><h3>Espresso</h3><p>Rich, bold and smooth.</p></div>
+<div class="card"><h3>Pour Over</h3><p>Light, bright and floral.</p></div>
+<div class="card"><h3>Cold Brew</h3><p>Slow-steeped for 18 hours.</p></div></div></body></html>
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+let fileName = "reference.png";
+let uploadedFile = null;
+
+function setSteps(done) {
+  document.querySelectorAll("#steps .step-dot").forEach(d => {
+    const n = +d.dataset.step;
+    d.classList.toggle("step-done", n <= done);
+    d.textContent = n <= done ? "✓" : n;
+  });
+}
+function handleFile(file) {
+  if (!file) return;
+  fileName = file.name;
+  uploadedFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    $("refPreview").src = e.target.result;
+    $("refPreviewWrap").classList.remove("hidden");
+    $("refInfo").textContent = file.name + " — " + (file.size / 1024).toFixed(0) + " KB — " + file.type;
+  };
+  reader.readAsDataURL(file);
+}
+const dz = $("dropzone"), fi = $("fileInput");
+dz.addEventListener("click", () => fi.click());
+fi.addEventListener("change", () => handleFile(fi.files[0]));
+["dragover", "dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+dz.addEventListener("drop", e => handleFile(e.dataTransfer.files[0]));
+
+$("genBtn").addEventListener("click", () => {
+  const [provider, model] = $("builder").value.split("|");
+  const prompt = $("prompt").value.trim();
+  let cmd = "python ui_agent.py --image " + fileName + " --out output.html";
+  if (prompt) cmd += ' --prompt "' + prompt.replace(/"/g, "'") + '"';
+  cmd += " --builder-provider " + provider + " --builder-model " + model;
+  $("runCmd").textContent = cmd;
+  $("runBox").classList.remove("hidden");
+  setSteps(0);
+});
+$("copyCmd").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("runCmd").textContent);
+  $("copyCmd").textContent = "Copied!";
+  setTimeout(() => $("copyCmd").textContent = "Copy command", 1500);
+});
+
+function setStatus(msg, ok) {
+  const el = $("backendStatus");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  el.style.background = ok === true ? "#ECFDF5" : ok === false ? "#FEF2F2" : "#F8FAFC";
+  el.style.borderColor = ok === true ? "#A7F3D0" : ok === false ? "#FECACA" : "#E2E8F0";
+  el.style.color = ok === true ? "#065F46" : ok === false ? "#991B1B" : "#475569";
+}
+$("backendCheck").addEventListener("click", async () => {
+  const base = $("backendUrl").value.replace(/\/$/, "");
+  try {
+    const res = await fetch(base + "/api/health");
+    const data = await res.json();
+    if (data.dnotifier_keys_configured) {
+      setStatus("Connected — backend chal raha hai aur DNotifier keys set hain. Generate dabao.", true);
+    } else {
+      setStatus("Backend chal raha hai, lekin DNotifier keys nahi mili. .env mein DNOTIFIER_APP_ID aur DNOTIFIER_SECRET daal kar server restart karo.", false);
+    }
+  } catch (e) {
+    setStatus("Backend se connect nahi ho raha. Pehle terminal mein 'python server.py' chalao, phir dobara check karo.", false);
+  }
+});
+$("backendBtn").addEventListener("click", async () => {
+  if (!uploadedFile) { alert("Pehle ek reference screenshot upload karo."); return; }
+  const base = $("backendUrl").value.replace(/\/$/, "");
+  const [provider, model] = $("builder").value.split("|");
+  const btn = $("backendBtn");
+  btn.disabled = true;
+  btn.textContent = "Generating… (1–3 min lag sakte hain)";
+  setSteps(0);
+  setStatus("Agent chal raha hai — analyzer → planner → builder → reviewer… Tab band mat karo.", null);
+  try {
+    const form = new FormData();
+    form.append("image", uploadedFile, fileName);
+    form.append("prompt", $("prompt").value.trim());
+    form.append("stack", $("stack").value);
+    form.append("builder_provider", provider);
+    form.append("builder_model", model);
+    const res = await fetch(base + "/api/generate", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || ("Backend error: " + res.status));
+    $("codeInput").value = data.html;
+    showPreview(data.html);
+    setSteps(4);
+    setStatus("Ho gaya — generated UI preview mein dikh raha hai. Neeche se download bhi kar sakte ho.", true);
+  } catch (e) {
+    setStatus("Generate nahi ho saka: " + e.message, false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Generate UI with DNotifier";
+  }
+});
+
+function showCode(code) {
+  $("codeView").textContent = code;
+  $("codeView").classList.remove("hidden");
+  $("previewWrap").classList.add("hidden");
+  $("emptyNote").classList.add("hidden");
+  $("tabCode").className = "tab-active text-[13px] font-medium rounded-lg px-3 py-1.5 border border-slate-900";
+  $("tabPreview").className = "tab-idle text-[13px] font-medium rounded-lg px-3 py-1.5 border border-slate-200";
+}
+function showPreview(code) {
+  $("previewFrame").srcdoc = code;
+  $("previewWrap").classList.remove("hidden");
+  $("codeView").classList.add("hidden");
+  $("emptyNote").classList.add("hidden");
+  $("tabPreview").className = "tab-active text-[13px] font-medium rounded-lg px-3 py-1.5 border border-slate-900";
+  $("tabCode").className = "tab-idle text-[13px] font-medium rounded-lg px-3 py-1.5 border border-slate-200";
+}
+$("tabPreview").addEventListener("click", () => {
+  const code = $("codeInput").value.trim();
+  if (code) showPreview(code);
+});
+$("tabCode").addEventListener("click", () => {
+  const code = $("codeInput").value.trim();
+  if (code) showCode(code);
+});
+$("showPreview").addEventListener("click", () => {
+  const code = $("codeInput").value.trim();
+  if (!code) { alert("Pehle generated code paste karo, ya sample load karo."); return; }
+  showPreview(code);
+  setSteps(4);
+});
+$("loadSample").addEventListener("click", () => {
+  const code = $("sample-code").textContent.trim();
+  $("codeInput").value = code;
+  showPreview(code);
+  setSteps(4);
+});
+$("copyCode").addEventListener("click", async () => {
+  const code = $("codeInput").value.trim();
+  if (!code) return;
+  await navigator.clipboard.writeText(code);
+  $("copyCode").textContent = "Copied!";
+  setTimeout(() => $("copyCode").textContent = "Copy code", 1500);
+});
+$("downloadCode").addEventListener("click", () => {
+  const code = $("codeInput").value.trim();
+  if (!code) { alert("Pehle generated code paste karo, ya sample load karo."); return; }
+  const blob = new Blob([code], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "output.html";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
